@@ -227,6 +227,11 @@ local function parseChannels(args)
             local endCh = tonumber(endStr)
 
             if startCh <= endCh and validateChannel(startCh) and validateChannel(endCh) then
+                if endCh - startCh > MAX_CHANNELS then
+                    printWarning("Channels exceed capacity limit: " .. arg)
+                    return
+                end
+
                 for ch = startCh, endCh do
                     table.insert(candidates, ch)
                 end
@@ -290,7 +295,12 @@ local function showHelp(args)
     printWithNL("1) Rednet uses the same channel IDs as computer IDs (Example: A message sent from computer 1 to computer 3 sends on channel 3 with replyChannel 1)")
     printWithNL("2) The Rednet broadcast channel is " .. BROADCAST_CHANNEL)
     printNL(2)
-    write("[Page 1/4]")
+    write("[Page 1/5]")
+    nextPage()
+    printWithNL("3) All channel arguments accept ranges like 1-3 or 430-450")
+    printWithNL("4) Each modem can only have a max of 128 channels open at once")
+    printNL(7)
+    write("[Page 2/5]")
     nextPage()
     printWithNL("Available Commands:")
     printWithNL("help - Show this help")
@@ -298,18 +308,18 @@ local function showHelp(args)
     printWithNL("clear [right] - Clear console/listener")
     printWithNL("init <modem(s)|'all'> - Initialize modem(s)")
     printWithNL("uninit <modem(s)|'all'> - Uninitialize modem(s)")
-    write("[Page 2/4]")
+    write("[Page 3/5]")
     nextPage()
     printWithNL("list - List modems")
     printWithNL("select <modem(s)|id(s)|'all'|'none'> - Select modem(s) for operations")
     printWithNL("listen <channel(s)> - Listen on channel(s)")
-    printNL(4)
-    write("[Page 3/4]")
-    nextPage()
     printWithNL("unlisten <channel(s)|'all'> - Stop listening on channel(s)")
+    printNL()
+    write("[Page 4/5]")
+    nextPage()
     printWithNL("send <channel> <replyCh> <payload> - Send a payload as a Lua literal")
-    printNL(5)
-    write("[Page 4/4]")
+    printNL(10)
+    write("[Page 5/5]")
     nextPage()
 end
 
@@ -617,7 +627,7 @@ local function listen(args)
     end
 
     if #unchanged > 0 then
-        printWarning("All channels already open on: " .. listItems(unchanged))
+        printWarning("Channels already open on: " .. listItems(unchanged))
     end
 
     if #failed > 0 then
